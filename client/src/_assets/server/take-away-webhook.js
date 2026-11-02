@@ -84,6 +84,7 @@ function createTakeAwayWebhookHandler(options = {}) {
       return res.status(400).json({ error: "Restaurant invalide" });
     }
 
+    const forwardStartedAt = Date.now();
     try {
       const result = await postEvent({
         restaurantId: configuredRestaurantId,
@@ -102,6 +103,10 @@ function createTakeAwayWebhookHandler(options = {}) {
         eventType: event.type || null,
         paymentObjectId: stripeObject?.id || null,
         restaurantId: configuredRestaurantId,
+        orderId: metadata.orderId || null,
+        stage: ["configuration", "request", "response", "acknowledgement"].includes(error?.gustoStage)
+          ? error.gustoStage : "forward",
+        elapsedMs: Date.now() - forwardStartedAt,
         code: error?.name === "TimeoutError" ? "GUSTO_FORWARD_TIMEOUT"
           : /^[A-Z0-9_]{1,80}$/.test(error?.code || error?.cause?.code || "")
             ? error.code || error.cause.code : "WEBHOOK_FORWARD_FAILED",

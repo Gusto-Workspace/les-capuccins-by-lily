@@ -262,6 +262,33 @@ test("errors containing sensitive payloads are never written to webhook logs", a
   assert.ok(messages.every((message) => !message.includes("sensitive_synthetic_secret")));
 });
 
+test("forward failures report their stage without logging upstream content", async () => {
+  const env = { NEXT_PUBLIC_API_URL: "https://gusto.invalid/api", GUSTO_SHARED_SECRET: "synthetic_hmac" };
+  const scenarios = [
+    { options: { env: {} }, stage: "configuration" },
+    { options: { env, fetchImpl: async () => { throw Object.assign(new Error("synthetic_secret"), { code: "ECONNRESET" }); } }, stage: "request" },
+    { options: { env, fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({ code: "INVALID_SIGNATURE" }) }) }, stage: "response" },
+    { options: { env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ received: true, handled: false }) }) }, stage: "acknowledgement" },
+  ];
+  const original = console.error;
+  const logs = [];
+  console.error = (...args) => logs.push(args);
+  try {
+    for (const { options, stage } of scenarios) {
+      const res = responseRecorder();
+      await routeHandler((payload) => postTakeAwayStripeEvent(payload, options))(
+        signedRequest(eventPayload("payment_intent.succeeded")), res,
+      );
+      assert.equal(res.statusCode, 500);
+      const entry = logs.at(-1)[1];
+      assert.equal(entry.stage, stage);
+      assert.equal(entry.orderId, "order-1");
+      assert.ok(Number.isFinite(entry.elapsedMs));
+      assert.ok(!JSON.stringify(entry).includes("synthetic_secret"));
+    }
+  } finally { console.error = original; }
+});
+
 test("failed and canceled events preserve backend errors and only acknowledge confirmed processing", async () => {
   const originalLog = console.error;
   const logs = [];
