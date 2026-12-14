@@ -272,6 +272,13 @@ export default function ManageReservationsComponent({
           }),
         );
       }
+      if (data.requiresAction) {
+        if (data.reservation?._id !== reservationId || data.reservation.status !== "AwaitingBankHold") {
+          throw new Error("Impossible de vérifier la demande de validation bancaire. Contactez le restaurant.");
+        }
+        window.location.assign(`/reservations/${encodeURIComponent(reservationId)}/bank-hold`);
+        return;
+      }
       setReservation(data.reservation || reservation);
       setManagement(data.management || null);
       setIsEditing(false);

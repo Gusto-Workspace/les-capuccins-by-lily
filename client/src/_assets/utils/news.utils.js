@@ -14,12 +14,7 @@ function normalizeDate(value) {
 
 export function getVisibleNews(restaurantData) {
   return [...(restaurantData?.news || [])]
-    .filter((item) => item?.visible !== false)
-    .sort((a, b) => {
-      const dateA = normalizeDate(a?.published_at)?.getTime() || 0;
-      const dateB = normalizeDate(b?.published_at)?.getTime() || 0;
-      return dateB - dateA;
-    });
+    .filter((item) => item?.visible !== false);
 }
 
 export function hasVisibleNews(restaurantData) {
