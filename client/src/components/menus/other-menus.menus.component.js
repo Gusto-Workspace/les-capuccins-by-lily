@@ -3,18 +3,19 @@ import GraphicElementComponent from "../_shared/graphic-element.component";
 import RevealOnScrollComponent from "../_shared/motion/reveal-on-scroll.component";
 import StickerPhotoComponent from "../_shared/sticker-photo.component";
 
-function RestaurantMenuBlock({ block }) {
+function RestaurantMenuBlock({ block, printMode }) {
+  const formulaRow = Boolean(block.price) && !printMode;
   return (
     <div
-      className="mx-auto w-full max-w-[430px] rounded-[24px] border border-[rgba(223,160,132,0.22)] bg-white/82 px-6 py-6 text-center shadow-[0_14px_36px_rgba(127,83,66,0.08)]"
+      className={`mx-auto w-full rounded-[24px] border border-[rgba(223,160,132,0.22)] bg-white/82 px-6 py-6 text-center shadow-[0_14px_36px_rgba(127,83,66,0.08)]${formulaRow ? "" : " max-w-[430px]"}`}
     >
-      <div className="flex flex-col items-center">
-        <h4 className="max-w-[90%] text-[21px] font-bold leading-[1.08] tracking-[-0.02em] text-[var(--site-ink)] tablet:text-[23px]">
+      <div className={`flex ${formulaRow ? "items-start justify-between gap-3 text-left" : "flex-col items-center"}`}>
+        <h4 className={`text-[21px] font-bold leading-[1.08] tracking-[-0.02em] text-[var(--site-ink)] tablet:text-[23px] ${formulaRow ? "min-w-0 break-words" : "max-w-[90%]"}`}>
           {block.title}
         </h4>
 
         {block.price ? (
-          <span className="mt-3 inline-flex rounded-full border border-[rgba(223,160,132,0.22)] bg-[rgba(246,229,218,0.68)] px-3 py-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--site-orange-deep)] tablet:text-[14px]">
+          <span className={`inline-flex rounded-full border border-[rgba(223,160,132,0.22)] bg-[rgba(246,229,218,0.68)] px-3 py-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-[var(--site-orange-deep)] tablet:text-[14px] ${formulaRow ? "shrink-0 whitespace-nowrap" : "mt-3"}`}>
             {block.price}
           </span>
         ) : null}
@@ -34,7 +35,7 @@ function RestaurantMenuBlock({ block }) {
   );
 }
 
-function RestaurantMenuCard({ menu }) {
+function RestaurantMenuCard({ menu, printMode }) {
   const menuBlocks = menu.blocks;
   const priceLabel = menu.price;
 
@@ -73,7 +74,7 @@ function RestaurantMenuCard({ menu }) {
       {menuBlocks.length ? (
         <div className="mt-7 grid gap-4 justify-items-center">
           {menuBlocks.map((block) => (
-            <RestaurantMenuBlock key={block.id} block={block} />
+            <RestaurantMenuBlock key={block.id} block={block} printMode={printMode} />
           ))}
         </div>
       ) : null}
@@ -137,7 +138,7 @@ export default function OtherMenusComponent({
               delay={index * 90}
               variant="up"
             >
-              <RestaurantMenuCard menu={menu} />
+              <RestaurantMenuCard menu={menu} printMode={printMode} />
             </RevealOnScrollComponent>
           ))}
         </div>
