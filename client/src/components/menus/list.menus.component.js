@@ -35,6 +35,7 @@ function MenuEntry({ name, price, description }) {
 
 export default function ListMenusComponent({
   restaurantData,
+  menus,
   printMode = false,
 }) {
   const categories = getVisibleDishCategories(restaurantData);
@@ -74,12 +75,12 @@ export default function ListMenusComponent({
         ) : null}
 
         <div className="relative z-30">
-          <SectionHeadingComponent
+          {(!printMode || categories.length > 0) && <SectionHeadingComponent
             eyebrow="La carte"
             title="Nos plats à la carte"
             description="Découvrez nos plats, pizzas et desserts, préparés avec soin à partir de produits de saison."
             className="print-menu-heading"
-          />
+          />}
 
           {categories.length ? (
             <div className="mx-auto mt-14 max-w-[980px]">
@@ -178,7 +179,7 @@ export default function ListMenusComponent({
                 ))}
               </div>
             </div>
-          ) : (
+          ) : !printMode ? (
             <RevealOnScrollComponent className="mx-auto mt-14 max-w-[760px] px-8 py-12 text-center">
               <p className="script-font text-[40px] leading-none text-[var(--site-orange)]">
                 Carte en préparation
@@ -187,10 +188,10 @@ export default function ListMenusComponent({
                 Les plats visibles sur le site seront ajoutés ici très bientôt.
               </p>
             </RevealOnScrollComponent>
-          )}
+          ) : null}
 
           <OtherMenusComponent
-            restaurantData={restaurantData}
+            menus={menus}
             printMode={printMode}
           />
 

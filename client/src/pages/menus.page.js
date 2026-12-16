@@ -1,3 +1,4 @@
+import usePublicMenus from "@/contexts/use-public-menus";
 import { useContext, useEffect, useRef, useState } from "react";
 
 // COMPONENTS
@@ -19,6 +20,7 @@ export default function MenusPage({ seoRestaurantData = null }) {
   const heroRef = useRef(null);
   const [showScrolledNav, setShowScrolledNav] = useState(false);
   const { printMode, autoPrint } = useGustoPrintMode();
+  const { menus, loading: menusLoading, error: menusError } = usePublicMenus();
 
   useEffect(() => {
     const heroEl = heroRef.current;
@@ -40,6 +42,7 @@ export default function MenusPage({ seoRestaurantData = null }) {
 
   const menuContent = (
     <ListMenusComponent
+      menus={menus}
       restaurantData={restaurantContext.restaurantData}
       printMode={printMode}
     />
@@ -61,10 +64,11 @@ export default function MenusPage({ seoRestaurantData = null }) {
 
       {printMode ? (
         <GustoPrintComponent
+          menus={menus}
           autoPrint={autoPrint}
           restaurant={restaurantContext.restaurantData}
-          dataLoading={restaurantContext.dataLoading}
-          dataError={restaurantContext.dataError}
+          dataLoading={restaurantContext.dataLoading || menusLoading}
+          dataError={restaurantContext.dataError || menusError}
         >
           {menuContent}
         </GustoPrintComponent>
@@ -91,6 +95,7 @@ export default function MenusPage({ seoRestaurantData = null }) {
             />
           </div>
 
+          {menusError && <p className="mx-auto my-6 max-w-prose text-center" role="status">Les menus sont temporairement indisponibles.</p>}
           {menuContent}
 
           <FooterComponent />

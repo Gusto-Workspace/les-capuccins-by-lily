@@ -161,9 +161,10 @@
     content: "";
   }
   .gusto-print-mode [data-print-menu-section] {
-    break-before: page;
     margin-top: 16px !important;
-    page-break-before: always;
+  }
+  .gusto-print-mode [data-print-menu-page]:has(.print-menu-category) [data-print-menu-section] {
+    break-before: page;
   }
   .gusto-print-mode .print-menu-category + .print-menu-category {
     margin-top: 32px !important;
