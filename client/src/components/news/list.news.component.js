@@ -11,11 +11,19 @@ const richTextClass =
 function NewsImage({ item, className = "" }) {
   if (item?.image) {
     return (
-      <img
-        src={item.image}
-        alt={item?.title || "Actualité"}
-        className={`h-full w-full object-cover ${className}`.trim()}
-      />
+      <div className="relative isolate h-full w-full overflow-hidden">
+        <img
+          src={item.image}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-[.46] blur-[16px] saturate-[.78]"
+        />
+        <img
+          src={item.image}
+          alt={item?.title || "Actualité"}
+          className={`relative block h-full w-full object-contain ${className}`.trim()}
+        />
+      </div>
     );
   }
 
@@ -68,7 +76,7 @@ function LoadingSection() {
 function NewsCard({ item, onOpen }) {
   return (
     <article className="site-card group flex h-full flex-col overflow-hidden rounded-[32px] transition-transform duration-300 hover:-translate-y-[2px]">
-      <div className="site-media-zoom relative h-[260px] overflow-hidden">
+      <div className="relative h-[260px] overflow-hidden">
         <NewsImage item={item} />
       </div>
 
